@@ -446,7 +446,8 @@ def frame_barrier(control: Control, label: str) -> dict[str, object]:
     if match is None:
         raise RuntimeError(f"{label}: invalid frame response {response!r}")
     sequence = int(match.group(1))
-    if sequence <= int(before["frame"]) or int(after["frame"]) != sequence:
+    # A normal render can advance the frame counter between WAIT and STATE.
+    if not int(before["frame"]) < sequence <= int(after["frame"]):
         raise RuntimeError(
             f"{label}: frame mismatch before={before['frame']!r}, "
             f"response={response!r}, after={after['frame']!r}"
