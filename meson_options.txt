@@ -8,7 +8,7 @@ option(
   'integration_tests',
   type: 'boolean',
   value: true,
-  description: 'Build compositor integration test executables and resolve their runtime tools',
+  description: 'Build compositor integration test executables; the canonical application test needs its X11 tools installed',
 )
 option(
   'wlroots_pkgconfig',

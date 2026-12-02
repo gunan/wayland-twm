@@ -1520,28 +1520,40 @@ if wlroots_found and get_option('integration_tests')
     dependencies: xcb,
     install: false,
   )
-  canonical_xterm = find_program('xterm', required: true)
-  canonical_xclock = find_program('xclock', required: true)
-  canonical_xload = find_program('xload', required: true)
-  canonical_emacs = find_program('emacs', required: true)
-  canonical_dialog = find_program('dialog', required: true)
+  canonical_apps = {
+    'xterm': find_program('xterm', required: false),
+    'xclock': find_program('xclock', required: false),
+    'xload': find_program('xload', required: false),
+    'emacs': find_program('emacs', required: false),
+    'dialog': find_program('dialog', required: false),
+  }
+  missing_canonical_apps = []
+  foreach app, program : canonical_apps
+    if not program.found()
+      missing_canonical_apps += app
+    endif
+  endforeach
   integration_runner = find_program('python3')
-  test(
-    'canonical X11 applications under wtwm',
-    integration_runner,
-    args: [
-      '-B', files('tests/integration/run_canonical_x11_apps.py'),
-      '--compositor', wtwm_test_compositor,
-      '--icccm-client', wtwm_xwayland_bridge_client,
-      '--xterm', canonical_xterm,
-      '--xclock', canonical_xclock,
-      '--xload', canonical_xload,
-      '--emacs', canonical_emacs,
-      '--dialog', canonical_dialog,
-    ],
-    timeout: 90,
-    is_parallel: false,
-  )
+  if missing_canonical_apps.length() == 0
+    test(
+      'canonical X11 applications under wtwm',
+      integration_runner,
+      args: [
+        '-B', files('tests/integration/run_canonical_x11_apps.py'),
+        '--compositor', wtwm_test_compositor,
+        '--icccm-client', wtwm_xwayland_bridge_client,
+        '--xterm', canonical_apps['xterm'],
+        '--xclock', canonical_apps['xclock'],
+        '--xload', canonical_apps['xload'],
+        '--emacs', canonical_apps['emacs'],
+        '--dialog', canonical_apps['dialog'],
+      ],
+      timeout: 90,
+      is_parallel: false,
+    )
+  else
+    message('skipping canonical X11 application test; missing: ' + ', '.join(missing_canonical_apps))
+  endif
   test(
     'Xwayland lifecycle integration',
     integration_runner,

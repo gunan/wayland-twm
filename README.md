@@ -128,7 +128,9 @@ meson test -C build-dev --print-errorlogs
 
 The CI manifests include applications, fonts, Xwayland, and other fixtures that
 the integration tests exercise. They are not an additional runtime dependency
-list. If the repository is already cloned, start at `meson setup`. Reconfigure
+list. The canonical X11 application test registers only when `xterm`, `xclock`,
+`xload`, `emacs`, and `dialog` are installed, so a default build without them
+keeps the remaining suite. If the repository is already cloned, start at `meson setup`. Reconfigure
 an existing build directory with `meson setup build --reconfigure` (or the
 corresponding `build-dev` command) rather than deleting it. To install the
 production source build under `/usr/local`:

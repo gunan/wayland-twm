@@ -28,11 +28,17 @@ def validate_text(packages_text: str, meson: str, runner: str) -> list[str]:
         errors.append("canonical Debian packages are missing: " + ", ".join(missing))
 
     for program in REQUIRED_PROGRAMS:
-        marker = f"canonical_{program} = find_program('{program}', required: true)"
+        marker = f"'{program}': find_program('{program}', required: false)"
         if marker not in meson:
-            errors.append(f"Meson lacks required real program lookup: {program}")
-        if f"'--{program}', canonical_{program}" not in meson:
+            errors.append(f"Meson lacks optional real program lookup: {program}")
+        if f"'--{program}', canonical_apps['{program}']" not in meson:
             errors.append(f"Meson does not pass the real {program} executable")
+    for marker in (
+        "if missing_canonical_apps.length() == 0",
+        "skipping canonical X11 application test; missing: ",
+    ):
+        if marker not in meson:
+            errors.append(f"Meson lacks canonical test absence reporting: {marker!r}")
     test_start = meson.find("'canonical X11 applications under wtwm'")
     test_end = meson.find("\n  test(\n", test_start + 1)
     test_block = meson[test_start:test_end if test_end >= 0 else len(meson)]
@@ -157,6 +163,13 @@ def self_test_tamper(source_root: Path) -> list[str]:
     )
     if not any("emacs-gtk identity" in error for error in errors):
         failures.append("emacs class tamper was accepted")
+    errors = validate_text(
+        packages,
+        meson.replace("if missing_canonical_apps.length() == 0", "if true", 1),
+        runner,
+    )
+    if not any("absence reporting" in error for error in errors):
+        failures.append("canonical test absence-reporting tamper was accepted")
     errors = validate_text(
         packages,
         meson,
