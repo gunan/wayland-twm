@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 #include <wtwm/color.h>
+#include <wtwm/color_db.h>
 
 #include <ctype.h>
 #include <errno.h>
@@ -90,22 +91,30 @@ bool wtwm_color_parse_literal(const char *name, struct wtwm_color *color) {
 	if (strncasecmp(name, "rgb:", 4) == 0) return parse_rgb(name, color);
 	if (strncasecmp(name, "rgbi:", 5) == 0) return parse_rgbi(name, color);
 	if (parse_gray(name, color)) return true;
-	static const struct {
-		const char *name;
-		struct wtwm_color color;
-	} intrinsic[] = {
-		{"black", {0, 0, 0}},
-		{"white", {65535, 65535, 65535}},
-		{"red", {65535, 0, 0}},
-		{"green", {0, 32896, 0}},
-		{"blue", {0, 0, 65535}},
-		{"yellow", {65535, 65535, 0}},
-	};
-	for (size_t i = 0; i < sizeof(intrinsic) / sizeof(intrinsic[0]); ++i) {
-		if (strcasecmp(name, intrinsic[i].name) == 0) {
-			*color = intrinsic[i].color;
-			return true;
-		}
+	return false;
+}
+
+static bool db_name_matches(const char *entry, const char *name) {
+	for (;;) {
+		while (*name == ' ') ++name;
+		if (*entry == '\0') return *name == '\0';
+		if (tolower((unsigned char)*name) != *entry) return false;
+		++name;
+		++entry;
+	}
+}
+
+bool wtwm_color_parse_name(const char *name, struct wtwm_color *color) {
+	if (name == NULL || color == NULL) return false;
+	for (size_t i = 0; i < wtwm_color_db_count; ++i) {
+		const struct wtwm_color_db_entry *entry = &wtwm_color_db[i];
+		if (!db_name_matches(entry->name, name)) continue;
+		*color = (struct wtwm_color){
+			.red = (uint16_t)(entry->red * 257),
+			.green = (uint16_t)(entry->green * 257),
+			.blue = (uint16_t)(entry->blue * 257),
+		};
+		return true;
 	}
 	return false;
 }

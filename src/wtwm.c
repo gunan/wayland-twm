@@ -1031,7 +1031,8 @@ static bool xwayland_color(struct server *server, const char *name,
 static struct wtwm_color color_result(struct server *server, const char *name) {
 	struct wtwm_color parsed = {0, 0, 0};
 	if (!wtwm_color_parse_literal(name, &parsed) &&
-		!xwayland_color(server, name, &parsed)) {
+		!xwayland_color(server, name, &parsed) &&
+		!wtwm_color_parse_name(name, &parsed)) {
 		wlr_log(WLR_ERROR, "unable to resolve X11 color '%s'",
 			name != NULL ? name : "");
 	}

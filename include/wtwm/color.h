@@ -14,6 +14,9 @@ struct wtwm_color {
 /* Parse X11 numeric color forms without consulting an X server color database. */
 bool wtwm_color_parse_literal(const char *name, struct wtwm_color *color);
 
+/* Resolve a named color from the X11 rgb database without an X server. */
+bool wtwm_color_parse_name(const char *name, struct wtwm_color *color);
+
 /* Convert X11's 16-bit channels to wlroots' normalized scene color. */
 void wtwm_color_to_float(const struct wtwm_color *color, float result[static 4]);
 
