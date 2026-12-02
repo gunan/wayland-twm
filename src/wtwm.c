@@ -56,6 +56,7 @@
 #include <unistd.h>
 #include <wayland-server-core.h>
 #include <wlr/backend.h>
+#include <wlr/backend/session.h>
 #include <wlr/interfaces/wlr_keyboard.h>
 #ifdef WTWM_TEST_CONTROL
 #include <drm_fourcc.h>
@@ -545,6 +546,7 @@ struct server {
 	struct wl_event_source *diagnostic_signal;
 	const char *diagnostic_dump_path;
 	struct wlr_backend *backend;
+	struct wlr_session *session;
 	struct wlr_renderer *renderer;
 	struct wlr_allocator *allocator;
 	struct wlr_compositor *compositor;
@@ -7094,6 +7096,14 @@ static void keyboard_key(struct wl_listener *listener, void *data) {
 			context = WTWM_CONTEXT_ICONMGR;
 		}
 		for (int i = 0; i < count && !handled; ++i) {
+			if (symbols[i] >= XKB_KEY_XF86Switch_VT_1 &&
+					symbols[i] <= XKB_KEY_XF86Switch_VT_12 &&
+					server->session != NULL) {
+				(void)wlr_session_change_vt(server->session,
+					(unsigned)(symbols[i] - XKB_KEY_XF86Switch_VT_1 + 1));
+				handled = true;
+				continue;
+			}
 			char name[128];
 			xkb_keysym_get_name(symbols[i], name, sizeof(name));
 			handled = dispatch_binding(server, WTWM_BINDING_KEY, 0, name, context, toplevel);
@@ -11546,10 +11556,11 @@ int main(int argc, char **argv) {
 		if (strcmp(test_backend, "wayland") == 0)
 			setenv("WLR_BACKENDS", "wayland", true);
 		server.backend = wlr_backend_autocreate(
-			wl_display_get_event_loop(server.display), NULL);
+			wl_display_get_event_loop(server.display), &server.session);
 	}
 #else
-	server.backend = wlr_backend_autocreate(wl_display_get_event_loop(server.display), NULL);
+	server.backend = wlr_backend_autocreate(wl_display_get_event_loop(server.display),
+		&server.session);
 #endif
 	if (server.backend == NULL) goto fail_display;
 	server.renderer = wlr_renderer_autocreate(server.backend);
