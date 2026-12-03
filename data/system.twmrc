@@ -13,6 +13,8 @@ MoveDelta 3
 Color
 {
     BorderColor "slategrey"
+    DefaultBackground "rgb:2/a/9"
+    DefaultForeground "gray85"
     TitleBackground "rgb:2/a/9"
     TitleForeground "gray85"
     MenuBackground "rgb:2/a/9"
@@ -20,6 +22,11 @@ Color
     MenuBorderColor "slategrey"
     MenuTitleBackground "gray70"
     MenuTitleForeground "rgb:2/a/9"
+    IconBackground "rgb:2/a/9"
+    IconForeground "gray85"
+    IconBorderColor "gray85"
+    IconManagerBackground "rgb:2/a/9"
+    IconManagerForeground "gray85"
 }
 
 Function "move-or-lower" { f.move f.deltastop f.lower }

@@ -46,4 +46,26 @@ grep -Fx '  button=2 mods=0x0 contexts=0x20 action=f.iconify' \
 	"$dump" >/dev/null ||
 	fail 'plain Button2 on an icon-manager entry does not toggle the window'
 
+cat <<'EOF' > "$test_dir/expected-colours"
+border_color="slategrey"
+title_background="rgb:2/a/9"
+title_foreground="gray85"
+icon_background="rgb:2/a/9"
+icon_foreground="gray85"
+icon_border_color="gray85"
+icon_manager_background="rgb:2/a/9"
+icon_manager_foreground="gray85"
+default_background="rgb:2/a/9"
+default_foreground="gray85"
+menu_background="rgb:2/a/9"
+menu_foreground="gray85"
+menu_border_color="slategrey"
+menu_title_background="gray70"
+menu_title_foreground="rgb:2/a/9"
+EOF
+grep -E '^(border_color|title_background|title_foreground|icon_background|icon_foreground|icon_border_color|icon_manager_background|icon_manager_foreground|default_background|default_foreground|menu_background|menu_foreground|menu_border_color|menu_title_background|menu_title_foreground)=' \
+	"$dump" > "$test_dir/packaged-colours"
+cmp -s "$test_dir/expected-colours" "$test_dir/packaged-colours" ||
+	fail 'packaged colors differ from the twm default palette'
+
 printf '%s\n' 'packaged-config-test: pass'

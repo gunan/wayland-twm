@@ -185,7 +185,9 @@ with native Wayland support.
 
 The packaged static `system.twmrc` starts `xterm` from both Meta+Return and the
 root menu, matching the reference terminal's X11 `WM_NAME` path through
-rootless Xwayland. Debian package installation also registers an `update-menus`
+rootless Xwayland. It also carries the reference compiled colour palette,
+including `DefaultBackground`, so an installed session does not fall back to a
+white root background. Debian package installation also registers an `update-menus`
 method in the wtwm namespace. It generates `/etc/wtwm/system.twmrc`, binds root
 Button1 to `/Debian`, retains the operations menu on Button2, translates `x11`
 and `text` application records to `f.exec`, and intentionally omits `wm`
