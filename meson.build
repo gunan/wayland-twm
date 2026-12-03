@@ -35,6 +35,7 @@ test('X core bitmap font metrics', font_test)
 color_lib = static_library(
   'wtwm-color-lib',
   'src/color.c',
+  'src/color_db.c',
   include_directories: inc,
 )
 color_dep = declare_dependency(
@@ -1929,6 +1930,15 @@ if wlroots_found and get_option('integration_tests')
       '-B', files('tests/integration/run_xdg_lifecycle.py'),
       '--compositor', wtwm_test_compositor,
       '--client', wtwm_xdg_lifecycle_client,
+    ],
+    timeout: 60,
+  )
+  test(
+    'named color resolution without Xwayland',
+    integration_runner,
+    args: [
+      '-B', files('tests/integration/run_color_names.py'),
+      '--compositor', wtwm_test_compositor,
     ],
     timeout: 60,
   )

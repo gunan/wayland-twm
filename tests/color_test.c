@@ -11,6 +11,12 @@ static void expect(const char *name, uint16_t red, uint16_t green, uint16_t blue
 	assert(color.red == red && color.green == green && color.blue == blue);
 }
 
+static void expect_name(const char *name, uint16_t red, uint16_t green, uint16_t blue) {
+	struct wtwm_color color;
+	assert(wtwm_color_parse_name(name, &color));
+	assert(color.red == red && color.green == green && color.blue == blue);
+}
+
 int main(void) {
 	expect("#fff", 65535, 65535, 65535);
 	expect("#123456", 0x1212, 0x3434, 0x5656);
@@ -20,7 +26,13 @@ int main(void) {
 	expect("rgbi:1/.5/0", 65535, 32768, 0);
 	expect("gray85", 217 * 257, 217 * 257, 217 * 257);
 	expect("GREY0", 0, 0, 0);
-	expect("green", 0, 128 * 257, 0);
+	expect_name("green", 0, 255 * 257, 0);
+	expect_name("white", 255 * 257, 255 * 257, 255 * 257);
+	expect_name("slategrey", 112 * 257, 128 * 257, 144 * 257);
+	expect_name("SlateGrey", 112 * 257, 128 * 257, 144 * 257);
+	expect_name("slate grey", 112 * 257, 128 * 257, 144 * 257);
+	expect_name("LightGoldenrod", 238 * 257, 221 * 257, 130 * 257);
+	expect_name("light goldenrod", 238 * 257, 221 * 257, 130 * 257);
 	struct wtwm_color ignored;
 	assert(!wtwm_color_parse_literal(NULL, &ignored));
 	assert(!wtwm_color_parse_literal("#12", &ignored));
@@ -31,6 +43,10 @@ int main(void) {
 	assert(!wtwm_color_parse_literal("rgbi:1.1/0/0", &ignored));
 	assert(!wtwm_color_parse_literal("gray101", &ignored));
 	assert(!wtwm_color_parse_literal("slategrey", &ignored));
+	assert(!wtwm_color_parse_name(NULL, &ignored));
+	assert(!wtwm_color_parse_name("", &ignored));
+	assert(!wtwm_color_parse_name("not-a-color", &ignored));
+	assert(!wtwm_color_parse_name("#fff", &ignored));
 
 	struct wtwm_color first = {100, 300, 500};
 	struct wtwm_color last = {0, 900, 200};
